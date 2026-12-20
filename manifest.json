@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "Chess Atelier — Analysis Overlay",
+  "version": "3.0.0",
+  "description": "Grandmaster Atelier SVG & HUD chess analysis overlay with hybrid Stockfish WASM, Threat Radar, Tactical Motifs, multi-site board detection, and Game History Dashboard.",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://lichess.org/api/cloud-eval*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Chess Atelier"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.lichess.org/*",
+        "*://*.chess.com/*",
+        "*://*.247chess.com/*",
+        "*://*.chess24.com/*",
+        "*://*.chesskid.com/*",
+        "*://*.playchess.com/*",
+        "*://*.chesstempo.com/*",
+        "*://*.chessgames.com/*",
+        "*://*.pychess.org/*",
+        "*://*.freechess.org/*",
+        "*://*.chessbase.com/*",
+        "*://*.coolmathgames.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "css": [
+        "content/overlay.css"
+      ],
+      "js": [
+        "lib/chess.min.js",
+        "engine/openings.js",
+        "engine/stats-store.js",
+        "engine/engine-bridge.js",
+        "content/board-tracker.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "lib/stockfish.js",
+        "lib/stockfish.wasm",
+        "dashboard/dashboard.html"
+      ],
+      "matches": [
+        "*://*.lichess.org/*",
+        "*://*.chess.com/*",
+        "*://*.247chess.com/*",
+        "*://*.chess24.com/*",
+        "*://*.chesskid.com/*",
+        "*://*.playchess.com/*",
+        "*://*.chesstempo.com/*",
+        "*://*.chessgames.com/*",
+        "*://*.pychess.org/*",
+        "*://*.freechess.org/*",
+        "*://*.chessbase.com/*",
+        "*://*.coolmathgames.com/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

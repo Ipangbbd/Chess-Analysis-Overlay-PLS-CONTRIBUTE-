@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Atelier</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <!-- Delicate brass corner filigree -->
+    <svg class="corner tl" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M0.75 7.25V0.75H7.25" stroke="#c9a45c" stroke-width="1"/></svg>
+    <svg class="corner tr" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M0.75 7.25V0.75H7.25" stroke="#c9a45c" stroke-width="1"/></svg>
+    <svg class="corner bl" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M0.75 7.25V0.75H7.25" stroke="#c9a45c" stroke-width="1"/></svg>
+    <svg class="corner br" viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M0.75 7.25V0.75H7.25" stroke="#c9a45c" stroke-width="1"/></svg>
+
+    <header class="header">
+      <div class="brand">
+        <svg class="crest" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.6" stroke="currentColor" stroke-width="1" opacity="0.45"/>
+          <path d="M7.4 18.2h9.2v-1.6l-1.4-1.2c.2-2.2-.2-4.6-1.7-6.3.1-.7.2-1.4-.1-2.1-.6.3-1.2.6-1.8.8-.8-.1-1.5.1-2.2.5L7.6 10.6c-.4.4-.5 1-.2 1.4.3.4.9.5 1.4.3l1.3-.5c.3.9-.3 2.1-1.2 2.9l-.9.8v1.1l-.6 1.6z" fill="currentColor"/>
+          <rect x="6.8" y="18.5" width="10.4" height="1.1" rx="0.5" fill="currentColor" opacity="0.8"/>
+        </svg>
+        <div>
+          <h1 class="title">Chess Atelier</h1>
+          <p class="subtitle">Study &amp; game overlay</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable / Disable Overlay">
+        <input type="checkbox" id="enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <main id="controls" class="controls">
+      <section class="group">
+        <span class="label">Engine Mode</span>
+        <div class="segmented" role="group" aria-label="Engine Mode">
+          <button type="button" class="seg-btn" data-mode="max">Max Analysis</button>
+          <button type="button" class="seg-btn" data-mode="elo">ELO Calibrated</button>
+        </div>
+      </section>
+
+      <section class="group" id="depth-group">
+        <span class="label">Search Depth</span>
+        <div class="segmented" role="group" aria-label="Search Depth">
+          <button type="button" class="seg-btn" data-depth="12">12</button>
+          <button type="button" class="seg-btn" data-depth="16">16</button>
+          <button type="button" class="seg-btn" data-depth="20">20</button>
+        </div>
+      </section>
+
+      <section class="group hidden" id="elo-group">
+        <div class="label-row">
+          <span class="label">Target ELO</span>
+          <span class="value-badge" id="elo-value">1600</span>
+        </div>
+        <input type="range" id="elo" min="1000" max="2800" step="100" value="1600" class="range" />
+        <div class="range-hints">
+          <span>1000</span>
+          <span>1900</span>
+          <span>2800</span>
+        </div>
+      </section>
+
+      <section class="group">
+        <span class="label">Candidate Arrows</span>
+        <div class="segmented" role="group" aria-label="Arrows Count">
+          <button type="button" class="seg-btn" data-arrows="1">I</button>
+          <button type="button" class="seg-btn" data-arrows="2">II</button>
+          <button type="button" class="seg-btn" data-arrows="3">III</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <div class="label-row">
+          <span class="label">Arrow Opacity</span>
+          <span class="value-badge" id="opacity-value">90%</span>
+        </div>
+        <input type="range" id="arrowOpacity" min="40" max="100" step="5" value="90" class="range" />
+      </section>
+
+      <div class="divider" aria-hidden="true">
+        <span class="divider-line"></span>
+        <svg class="divider-motif" viewBox="0 0 12 12" fill="currentColor">
+          <rect x="6" y="1.2" width="3.2" height="3.2" transform="rotate(45 6 1.2)" opacity="0.9"/>
+          <rect x="6" y="6" width="3.2" height="3.2" transform="rotate(45 6 6)" opacity="0.45"/>
+        </svg>
+        <span class="divider-line"></span>
+      </div>
+
+      <section class="group toggles">
+        <label class="toggle-row">
+          <span>Evaluation Bar</span>
+          <input type="checkbox" id="showEvalBar" />
+        </label>
+        <label class="toggle-row">
+          <span>Move Quality Badges</span>
+          <input type="checkbox" id="showMoveBadges" />
+        </label>
+        <label class="toggle-row">
+          <span>Eval History Graph</span>
+          <input type="checkbox" id="showSparkline" />
+        </label>
+        <label class="toggle-row">
+          <span>Lichess Cloud Cache</span>
+          <input type="checkbox" id="useCloudCache" />
+        </label>
+        <label class="toggle-row">
+          <span>Hide Enemy Win%</span>
+          <input type="checkbox" id="hideEnemyPercentages" />
+        </label>
+        <label class="toggle-row">
+          <span>Hide Enemy Arrows</span>
+          <input type="checkbox" id="hideEnemyArrows" />
+        </label>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span id="save-status" class="save-status">Synced live</span>
+      <div class="footer-right">
+        <button type="button" id="reset-btn" class="text-btn">Reset</button>
+        <span class="version">v2.1</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
