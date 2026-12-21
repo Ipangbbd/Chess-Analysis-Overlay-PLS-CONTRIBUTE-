@@ -77,3 +77,17 @@ curl -L -o lib/stockfish.wasm "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src
 - **Manual Turn Override:** If you jump mid-game via FEN/PGN without a last-move highlight, click the **Turn: White / Black** button inside the floating mini-HUD.
 - **MV3 Security:** Zero remote JS execution, zero `eval()`, zero inline `<script>` tags.
 - **Single-threaded WASM:** `stockfish-nnue-16-single.js` reads the WASM binary URL from `location.hash`, which `engine/engine-bridge.js` passes on the Blob Worker URL (`${blobUrl}#${encodeURIComponent(wasmUrl)}`).
+
+## Local Detection Testing
+
+`testing/detection-harness.js` is an optional, standalone observer for a locally hosted test board. It does not change the extension, send network requests, or save data. It records only aggregate DOM mutation counts, board/overlay presence, timing between board DOM activity, and extension-resource filenames visible to the page. It does not record moves, positions, page text, or player information.
+
+To run it, open your clone on `localhost` or `127.0.0.1`, open DevTools, create a **Sources → Snippets** snippet with the contents of `testing/detection-harness.js`, and run it. After exercising the test board:
+
+```js
+ChessDetectionHarness.events
+ChessDetectionHarness.exportJSON()
+ChessDetectionHarness.stop()
+```
+
+The harness is intentionally limited to signals visible from the page's JavaScript context. Browser isolation may prevent extension resources from appearing in page performance entries, and board DOM activity is only a rough timing proxy—not a verified move log or a substitute for browser-level telemetry. The in-memory log is capped at 2,500 events; older entries are discarded and counted in `droppedEvents`.
