@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess Atelier Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="crest" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10.6" stroke="currentColor" stroke-width="1" opacity="0.45"/>
+          <path d="M7.4 18.2h9.2v-1.6l-1.4-1.2c.2-2.2-.2-4.6-1.7-6.3.1-.7.2-1.4-.1-2.1-.6.3-1.2.6-1.8.8-.8-.1-1.5.1-2.2.5L7.6 10.6c-.4.4-.5 1-.2 1.4.3.4.9.5 1.4.3l1.3-.5c.3.9-.3 2.1-1.2 2.9l-.9.8v1.1l-.6 1.6z" fill="currentColor"/>
+          <rect x="6.8" y="18.5" width="10.4" height="1.1" rx="0.5" fill="currentColor" opacity="0.8"/>
+        </svg>
+        <div>
+          <h1>Chess Atelier</h1>
+          <p>Game History &amp; Session Intelligence</p>
+        </div>
+      </div>
+      <button id="clear-history" type="button" class="danger-btn">Clear History</button>
+    </header>
+
+    <section class="stats-grid" aria-label="Summary">
+      <article class="stat-card"><span class="stat-label">Games</span><strong id="stat-games">0</strong></article>
+      <article class="stat-card"><span class="stat-label">Wins</span><strong id="stat-wins">0</strong></article>
+      <article class="stat-card"><span class="stat-label">Draws</span><strong id="stat-draws">0</strong></article>
+      <article class="stat-card"><span class="stat-label">Losses</span><strong id="stat-losses">0</strong></article>
+      <article class="stat-card"><span class="stat-label">Moves Rated</span><strong id="stat-moves">0</strong></article>
+      <article class="stat-card danger"><span class="stat-label">Blunders</span><strong id="stat-blunders">0</strong></article>
+    </section>
+
+    <section class="history-panel">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">Archive</span>
+          <h2>Recent Games</h2>
+        </div>
+        <select id="site-filter" aria-label="Filter by site">
+          <option value="">All sites</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Site</th><th>Result</th><th>Moves</th><th>Accuracy Marks</th></tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state">No completed games recorded yet.</div>
+      </div>
+    </section>
+  </main>
+  <script src="dashboard.js"></script>
+</body>
+</html>

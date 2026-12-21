@@ -21,7 +21,9 @@
     showSparkline: true,
     useCloudCache: true,
     hideEnemyPercentages: false,
-    hideEnemyArrows: false
+    hideEnemyArrows: false,
+    rememberMe: true,
+    autoPause: true
   };
 
   // Muted Staunton tournament palette (high contrast with subtle dark contour halos)
@@ -48,7 +50,8 @@
     prevEval: null,         // { fen, activeColor, bestMoveUci, bestMoverWinPct }
     lastClassified: null,   // { toSq, grade, fen }
     latestAnalysis: null,
-    engineStatus: 'INIT'
+    engineStatus: 'INIT',
+    tacticalInfo: { threats: [], motifs: [], material: { white: 0, black: 0, balance: 0 } }
   };
 
   let svgEl = null;
@@ -254,6 +257,62 @@
     return true;
   }
 
+  function calculateTacticalInfo(fen) {
+    const ChessCtor = getChessCtor();
+    if (!ChessCtor || !fen) {
+      return { threats: [], motifs: [], material: { white: 0, black: 0, balance: 0 } };
+    }
+
+    try {
+      const game = new ChessCtor(fen);
+      const values = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+      let white = 0;
+      let black = 0;
+      const board = typeof game.board === 'function' ? game.board() : [];
+      for (const row of board) {
+        for (const piece of row) {
+          if (!piece) continue;
+          const value = values[piece.type] || 0;
+          if (piece.color === 'w') white += value;
+          else black += value;
+        }
+      }
+
+      const moves = typeof game.moves === 'function'
+        ? game.moves({ verbose: true })
+        : [];
+      const threats = [];
+      const motifs = [];
+      for (const move of moves) {
+        if (move.san && move.san.includes('#')) {
+          threats.push(`Mate ${move.san}`);
+        } else if (move.san && move.san.includes('+')) {
+          motifs.push('Check');
+          threats.push(`Check ${move.san}`);
+        }
+        if (move.captured) {
+          const gain = (values[move.captured] || 0) - (values[move.piece] || 0) * 0.15;
+          if (gain >= 2) threats.push(`Capture ${move.san}`);
+        }
+        if (move.flags && String(move.flags).includes('p')) motifs.push('Promotion');
+        if (move.san && move.san.startsWith('O-O')) motifs.push('Castle');
+      }
+
+      if (moves.some((move) => move.captured && move.piece === 'n')) motifs.push('Knight Exchange');
+      if (moves.some((move) => move.captured && move.captured === 'q')) motifs.push('Queen Capture');
+      if (game.in_check && game.in_check()) motifs.push(game.turn() === 'w' ? 'White in Check' : 'Black in Check');
+      if (threats.length === 0) threats.push('No forcing move');
+
+      return {
+        threats: Array.from(new Set(threats)).slice(0, 4),
+        motifs: Array.from(new Set(motifs)).slice(0, 5),
+        material: { white, black, balance: white - black }
+      };
+    } catch (_err) {
+      return { threats: [], motifs: [], material: { white: 0, black: 0, balance: 0 } };
+    }
+  }
+
   // --- Overlay DOM Injection ---
   function ensureOverlayElements(boardEl, containerEl) {
     const hostEl = containerEl || boardEl;
@@ -413,6 +472,44 @@
     openingBadge.className = 'cao-opening-badge';
     openingBadge.textContent = 'Awaiting chessboard…';
 
+    const intelGrid = document.createElement('div');
+    intelGrid.className = 'cao-intel-grid';
+    const threatCard = document.createElement('div');
+    threatCard.className = 'cao-intel-card';
+    const threatLabel = document.createElement('span');
+    threatLabel.className = 'cao-intel-label';
+    threatLabel.textContent = 'Threat Radar';
+    const threatValue = document.createElement('span');
+    threatValue.className = 'cao-intel-value';
+    threatValue.textContent = 'Scanning';
+    threatCard.appendChild(threatLabel);
+    threatCard.appendChild(threatValue);
+
+    const motifCard = document.createElement('div');
+    motifCard.className = 'cao-intel-card';
+    const motifLabel = document.createElement('span');
+    motifLabel.className = 'cao-intel-label';
+    motifLabel.textContent = 'Motifs';
+    const motifValue = document.createElement('span');
+    motifValue.className = 'cao-intel-value';
+    motifValue.textContent = '—';
+    motifCard.appendChild(motifLabel);
+    motifCard.appendChild(motifValue);
+
+    const materialCard = document.createElement('div');
+    materialCard.className = 'cao-intel-card';
+    const materialLabel = document.createElement('span');
+    materialLabel.className = 'cao-intel-label';
+    materialLabel.textContent = 'Material';
+    const materialValue = document.createElement('span');
+    materialValue.className = 'cao-intel-value';
+    materialValue.textContent = '0 - 0';
+    materialCard.appendChild(materialLabel);
+    materialCard.appendChild(materialValue);
+    intelGrid.appendChild(threatCard);
+    intelGrid.appendChild(motifCard);
+    intelGrid.appendChild(materialCard);
+
     const evalRow = document.createElement('div');
     evalRow.className = 'cao-eval-row';
 
@@ -490,6 +587,7 @@
     statsRow.appendChild(movesLabel);
 
     body.appendChild(openingBadge);
+    body.appendChild(intelGrid);
     body.appendChild(evalRow);
     body.appendChild(sparkWrap);
     body.appendChild(createCheckerDivider());
@@ -506,6 +604,9 @@
       collapsedEval,
       eyeBtn,
       openingBadge,
+      threatValue,
+      motifValue,
+      materialValue,
       evalScore,
       winSplit,
       depthLabel,
@@ -808,6 +909,11 @@
       hudRefs.openingBadge.textContent = 'Middlegame / Custom';
     }
 
+    const tactical = state.tacticalInfo || { threats: [], motifs: [], material: { white: 0, black: 0 } };
+    hudRefs.threatValue.textContent = tactical.threats.length ? tactical.threats.slice(0, 2).join(' · ') : 'Scanning';
+    hudRefs.motifValue.textContent = tactical.motifs.length ? tactical.motifs.join(' · ') : '—';
+    hudRefs.materialValue.textContent = `${tactical.material.white} - ${tactical.material.black}`;
+
     hudRefs.bestCount.textContent = String(state.gradeCounts.BEST);
     hudRefs.inaccCount.textContent = String(state.gradeCounts.INACCURACY);
     hudRefs.mistCount.textContent = String(state.gradeCounts.MISTAKE);
@@ -908,6 +1014,26 @@
     state.activeColor = event.activeColor;
     state.lastMove = event.lastMove;
 
+    state.tacticalInfo = calculateTacticalInfo(event.fen);
+
+    if (window.GameStatsStore) {
+      if (event.isNewGameStart) {
+        window.GameStatsStore.startGame({
+          site: location.hostname,
+          adapter: event.adapterName
+        });
+        if (engine) engine.newGame();
+      }
+      window.GameStatsStore.recordPosition(event.fen);
+    }
+
+    if (event.gameOver) {
+      if (state.settings.autoPause && engine) engine.stop();
+      if (window.GameStatsStore) {
+        window.GameStatsStore.finishGame(event.gameOverInfo);
+      }
+    }
+
     ensureOverlayElements(event.boardEl, event.containerEl);
     updateVisibility();
 
@@ -1004,6 +1130,9 @@
             state.gradeCounts[grade.key] += 1;
           }
           state.lastClassified = { toSq: state.lastMove.to, grade, fen: result.fen };
+          if (window.GameStatsStore) {
+            window.GameStatsStore.recordGrade({ ...grade, fen: result.fen });
+          }
         } else if (!alreadyCountedForFen) {
           state.lastClassified = { toSq: state.lastMove.to, grade, fen: null };
         }
@@ -1047,7 +1176,7 @@
   }
 
   function loadSettingsAndStart() {
-    console.info('[CAO] Booting Chess Atelier v2.1');
+    console.info('[CAO] Booting Chess Atelier v3.0');
     buildHud();
     if (hudRefs.openingBadge) {
       hudRefs.openingBadge.textContent = 'Awaiting chessboard…';
@@ -1096,6 +1225,14 @@
     } else {
       startTracker();
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.settings.autoPause && engine) {
+        engine.stop();
+      } else if (!document.hidden && state.settings.autoPause && engine && state.currentFen) {
+        engine.analyze(state.currentFen);
+      }
+    });
   }
 
   loadSettingsAndStart();

@@ -208,6 +208,23 @@ body {
   cursor: pointer;
 }
 
+.dashboard-btn {
+  width: 100%;
+  border: 1px solid rgba(201, 164, 92, 0.36);
+  border-radius: 4px;
+  background: rgba(201, 164, 92, 0.09);
+  color: #c9a45c;
+  padding: 8px 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-btn:hover {
+  background: rgba(201, 164, 92, 0.16);
+}
+
 /* Master brass switch */
 .switch {
   position: relative;

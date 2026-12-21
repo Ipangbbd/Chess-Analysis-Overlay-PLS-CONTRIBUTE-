@@ -9,7 +9,9 @@ Non-blocking SVG & dark-glass HUD analysis overlay for Lichess (`analysis`/`stud
   2. `engine/engine-bridge.js`: MV3 Blob Web Worker running single-threaded `stockfish.wasm` (no `SharedArrayBuffer` / COOP / COEP required) with MultiPV 3, `Max Analysis` (depth `12`/`16`/`20`) and `ELO Calibrated` (`UCI_LimitStrength` + `UCI_Elo` `1000–2800`), plus parallel Lichess Cloud Eval fast-path (`400ms` timeout).
   3. `engine/openings.js` + `EvalMath`: Win% conversion, move-quality classification (`Best`, `Excellent`, `Good`, `Inaccuracy`, `Mistake`, `Blunder`), and ~130+ ECO opening lines.
   4. `content/content.js` + `content/overlay.css`: Percentage-based `800×800` SVG overlay (`pointer-events: none`), MultiPV arrows with overlap offset, Win%/mate pills, move-quality badges, animated vertical eval bar, and draggable mini-HUD.
-- **Popup (`popup/`)**: Dark-mode settings UI synced live via `chrome.storage.local`.
+- **Popup (`popup/`)**: Dark-mode settings UI with live sync, Remember Me, Auto-Pause, and Dashboard access.
+- **Game Intelligence**: Persistent game history, move-grade stats, material balance, threat radar, and tactical motifs.
+- **Atelier Dashboard (`dashboard/`)**: Cross-site game summary, result filtering, history table, and archive clearing.
 
 ## Directory Structure
 
@@ -20,13 +22,18 @@ chess-analysis-overlay/
 │   ├── popup.html
 │   ├── popup.css
 │   └── popup.js
+├── dashboard/
+│   ├── dashboard.html
+│   ├── dashboard.css
+│   └── dashboard.js
 ├── content/
 │   ├── content.js
 │   ├── board-tracker.js
 │   └── overlay.css
 ├── engine/
 │   ├── engine-bridge.js
-│   └── openings.js
+│   ├── openings.js
+│   └── stats-store.js
 ├── lib/
 │   ├── chess.min.js        (chess.js 0.10.3 UMD/global)
 │   ├── stockfish.js        (stockfish@16.0.0 single-threaded JS loader)

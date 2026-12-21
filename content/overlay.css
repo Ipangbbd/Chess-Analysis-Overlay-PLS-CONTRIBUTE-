@@ -300,6 +300,39 @@
   text-overflow: ellipsis;
 }
 
+.cao-intel-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.75fr;
+  gap: 4px;
+}
+
+.cao-intel-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 6px;
+  background: #13100d;
+  border: 1px solid rgba(216, 198, 168, 0.1);
+  border-radius: 3px;
+}
+
+.cao-intel-label {
+  color: var(--cao-ink-dim);
+  font-size: 8.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cao-intel-value {
+  min-height: 13px;
+  color: var(--cao-ink-muted);
+  font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Eval readout row */
 .cao-eval-row {
   display: flex;

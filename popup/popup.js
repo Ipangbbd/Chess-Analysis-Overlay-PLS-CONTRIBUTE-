@@ -13,7 +13,9 @@
     showSparkline: true,
     useCloudCache: true,
     hideEnemyPercentages: false,
-    hideEnemyArrows: false
+    hideEnemyArrows: false,
+    rememberMe: true,
+    autoPause: true
   };
 
   let current = { ...DEFAULT_SETTINGS };
@@ -33,6 +35,9 @@
     useCloudCache: document.getElementById('useCloudCache'),
     hideEnemyPercentages: document.getElementById('hideEnemyPercentages'),
     hideEnemyArrows: document.getElementById('hideEnemyArrows'),
+    rememberMe: document.getElementById('rememberMe'),
+    autoPause: document.getElementById('autoPause'),
+    dashboardBtn: document.getElementById('dashboard-btn'),
     resetBtn: document.getElementById('reset-btn'),
     saveStatus: document.getElementById('save-status'),
     modeButtons: Array.from(document.querySelectorAll('[data-mode]')),
@@ -59,6 +64,8 @@
     els.useCloudCache.checked = Boolean(current.useCloudCache);
     els.hideEnemyPercentages.checked = Boolean(current.hideEnemyPercentages);
     els.hideEnemyArrows.checked = Boolean(current.hideEnemyArrows);
+    els.rememberMe.checked = Boolean(current.rememberMe);
+    els.autoPause.checked = Boolean(current.autoPause);
 
     for (const btn of els.modeButtons) {
       btn.classList.toggle('active', btn.dataset.mode === current.mode);
@@ -121,6 +128,12 @@
     els.useCloudCache.addEventListener('change', () => updateSetting({ useCloudCache: els.useCloudCache.checked }));
     els.hideEnemyPercentages.addEventListener('change', () => updateSetting({ hideEnemyPercentages: els.hideEnemyPercentages.checked }));
     els.hideEnemyArrows.addEventListener('change', () => updateSetting({ hideEnemyArrows: els.hideEnemyArrows.checked }));
+    els.rememberMe.addEventListener('change', () => updateSetting({ rememberMe: els.rememberMe.checked }));
+    els.autoPause.addEventListener('change', () => updateSetting({ autoPause: els.autoPause.checked }));
+
+    els.dashboardBtn.addEventListener('click', () => {
+      chrome.runtime.sendMessage({ type: 'OPEN_DASHBOARD' });
+    });
 
     els.resetBtn.addEventListener('click', () => {
       updateSetting({ ...DEFAULT_SETTINGS }, 'Defaults restored');
