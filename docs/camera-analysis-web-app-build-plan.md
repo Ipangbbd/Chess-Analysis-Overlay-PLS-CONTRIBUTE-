@@ -2,6 +2,10 @@
 
 This plan describes an independently built phone web app that looks at a Chess.com board displayed on another screen and draws chess analysis over the phone's live camera preview. It is not a plan to add camera features to the Chrome extension.
 
+## Current implementation baseline
+
+The initial `camera-app/` prototype now has its own static app shell, mobile camera preview, manual four-corner perspective calibration, FEN validation, and local Stockfish analysis with a best-move arrow/evaluation overlay. Its first vertical slice deliberately accepts a user-entered FEN; automatic Chess.com board detection, piece recognition, and move tracking remain future phases. The phone must remain still after manual calibration, or the user must recalibrate.
+
 ## 1. Repository boundary and app layout
 
 Create a top-level `camera-app/` directory. Keep all app-owned source, configuration, tests, and app documentation there:

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111714">
+    <title>Chess Camera Analysis</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Standalone camera app</p>
+          <h1>Chess Camera Analysis</h1>
+        </div>
+        <span class="privacy-chip">Camera stays on this device</span>
+      </header>
+
+      <section class="camera-panel" aria-label="Camera and board overlay">
+        <div class="camera-stage" id="camera-stage">
+          <video id="camera-video" autoplay muted playsinline aria-label="Live camera preview"></video>
+          <canvas id="analysis-canvas" aria-hidden="true"></canvas>
+          <div class="empty-camera" id="empty-camera">
+            <span class="camera-mark" aria-hidden="true">◉</span>
+            <strong>Start the camera to frame a Chess.com board</strong>
+            <span>Point your phone at the board on another screen.</span>
+          </div>
+          <div class="analysis-badge" id="analysis-badge" hidden>
+            <span class="badge-label">Evaluation</span>
+            <strong id="evaluation-value">—</strong>
+            <span id="best-move-value">Waiting for analysis</span>
+          </div>
+          <div class="corner-hint" id="corner-hint" hidden>
+            Tap the board corners clockwise, starting at its top-left
+            <span id="corner-count">0 / 4 corners</span>
+          </div>
+        </div>
+        <div class="status-row">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <p id="app-status" role="status" aria-live="polite">Camera is off. Start it when ready.</p>
+        </div>
+      </section>
+
+      <section class="controls-panel" aria-label="Camera and calibration controls">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Live view</p>
+            <h2>Camera &amp; board</h2>
+          </div>
+          <span class="step-tag">01</span>
+        </div>
+        <div class="button-row">
+          <button class="button button-primary" id="start-camera" type="button">Start rear camera</button>
+          <button class="button button-secondary" id="stop-camera" type="button" disabled>Stop camera</button>
+        </div>
+        <div class="button-row calibration-row">
+          <button class="button button-secondary" id="start-calibration" type="button" disabled>Set board corners</button>
+          <button class="button button-quiet" id="reset-calibration" type="button" disabled>Clear alignment</button>
+        </div>
+        <label class="field-label" for="orientation">Which side is at the bottom of the screen?</label>
+        <select id="orientation" class="field-control">
+          <option value="white">White</option>
+          <option value="black">Black</option>
+        </select>
+        <p class="field-help">Tap the four outside board corners in the camera view. Keep the phone still after alignment; movement requires recalibration.</p>
+      </section>
+
+      <section class="controls-panel" aria-label="Position and analysis controls">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Position input</p>
+            <h2>Analyze a position</h2>
+          </div>
+          <span class="step-tag">02</span>
+        </div>
+        <p class="notice">
+          Automatic piece recognition is not wired up yet. For now, enter a FEN position below; the camera overlay and local engine can be tested independently.
+        </p>
+        <label class="field-label" for="fen-input">FEN</label>
+        <textarea id="fen-input" class="field-control fen-input" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+        <div class="button-row">
+          <button class="button button-primary" id="analyze-position" type="button">Analyze position</button>
+          <button class="button button-quiet" id="reset-position" type="button">Starting position</button>
+        </div>
+        <p class="field-help">Analysis runs locally on this device. The first engine start may take a moment.</p>
+      </section>
+
+      <footer class="app-footer">
+        <span>Camera preview and analysis run locally.</span>
+        <span>Not connected to Chess.com.</span>
+      </footer>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

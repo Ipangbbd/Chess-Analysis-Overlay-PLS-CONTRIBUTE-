@@ -1,0 +1,13 @@
+{
+  "name": "chess-camera-analysis",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node dev-server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0"
+  }
+}
